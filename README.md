@@ -26,6 +26,8 @@
 gradle installDebug
 ```
 
+GitHub Actions собирает debug APK при push и pull request в `main`. Успешно собранный APK доступен в артефактах запуска workflow под именем `icq-debug-apk` (хранится 14 дней).
+
 ## Стек
 
 - Kotlin 2.0.21
