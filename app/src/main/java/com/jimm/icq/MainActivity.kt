@@ -66,7 +66,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,6 +83,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -96,13 +98,14 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-private val Ink = Color(0xFF101114)
-private val Panel = Color(0xFF1A1C20)
-private val PanelRaised = Color(0xFF24262B)
-private val Lime = Color(0xFFC7F36B)
-private val Muted = Color(0xFF9699A1)
-private val White = Color(0xFFF4F5F6)
-private val Bubble = Color(0xFF292C31)
+// Classic Jimm palette: ICQ blue chrome, pale list background, compact monochrome text.
+private val Ink = Color(0xFFE4EAF0)
+private val Panel = Color(0xFF285B83)
+private val PanelRaised = Color(0xFF3D78A5)
+private val Lime = Color(0xFFD3ECFA)
+private val Muted = Color(0xFF536A7C)
+private val White = Color(0xFF14283A)
+private val Bubble = Color(0xFFF2F6F9)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -143,14 +146,17 @@ private enum class MainTab(val title: String) {
 
 @Composable
 private fun IcqApp() {
-    MaterialTheme(colorScheme = darkColorScheme(
-        primary = Lime,
-        onPrimary = Ink,
-        background = Ink,
-        surface = Panel,
-        onSurface = White,
-        secondary = Lime
-    )) {
+    MaterialTheme(
+        colorScheme = lightColorScheme(
+            primary = Panel,
+            onPrimary = Color.White,
+            background = Ink,
+            surface = Color.White,
+            onSurface = White,
+            secondary = PanelRaised
+        ),
+        typography = Typography(bodyLarge = TextStyle(fontFamily = FontFamily.Monospace))
+    ) {
         var loading by remember { mutableStateOf(true) }
         LaunchedEffect(Unit) {
             delay(1450)
@@ -169,18 +175,20 @@ private fun LoadingScreen() {
         animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "pulse"
     )
-    Box(Modifier.fillMaxSize().background(Ink), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(Panel), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
-                Modifier.size(108.dp).scale(pulse).background(Lime, RoundedCornerShape(34.dp)),
+                Modifier.size(94.dp).scale(pulse).background(Lime, RoundedCornerShape(4.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Text("icq", color = Ink, fontSize = 42.sp, fontWeight = FontWeight.Black, letterSpacing = (-2).sp)
+                Text("J", color = Panel, fontSize = 62.sp, fontWeight = FontWeight.Black, letterSpacing = (-4).sp)
             }
-            Spacer(Modifier.height(26.dp))
-            Text("Будь на связи", color = White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(8.dp))
-            Text("Загружаем ваши чаты", color = Muted, fontSize = 14.sp)
+            Spacer(Modifier.height(22.dp))
+            Text("Jimm", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(5.dp))
+            Text("ICQ mobile client", color = Color(0xFFD7EAF7), fontSize = 12.sp)
+            Spacer(Modifier.height(24.dp))
+            Text("Подключение к сети…", color = Color.White, fontSize = 12.sp)
             Spacer(Modifier.height(26.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 repeat(3) { index ->
@@ -189,7 +197,7 @@ private fun LoadingScreen() {
                 }
             }
         }
-        Text("MESSENGER  ·  DEMO", Modifier.align(Alignment.BottomCenter).padding(bottom = 34.dp), color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+        Text("JAVA ME CLASSIC  ·  ANDROID EDITION", Modifier.align(Alignment.BottomCenter).padding(bottom = 34.dp), color = Color(0xFFD7EAF7), fontSize = 9.sp, letterSpacing = 1.sp)
     }
 }
 
@@ -234,7 +242,7 @@ private fun MessengerHome() {
         containerColor = Ink,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            NavigationBar(containerColor = Panel, modifier = Modifier.navigationBarsPadding(), tonalElevation = 0.dp) {
+            Row(Modifier.fillMaxWidth().background(Panel).navigationBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
                 MainTab.values().forEach { item ->
                     val icon = when (item) {
                         MainTab.Chats -> Icons.Default.ChatBubble
@@ -242,12 +250,16 @@ private fun MessengerHome() {
                         MainTab.Calls -> Icons.Default.Call
                         MainTab.Profile -> Icons.Default.Person
                     }
-                    NavigationBarItem(
-                        selected = tab == item,
-                        onClick = { tab = item },
-                        icon = { Icon(icon, contentDescription = item.title) },
-                        label = { Text(item.title, fontSize = 10.sp) }
-                    )
+                    val active = tab == item
+                    Column(
+                        Modifier.weight(1f).height(48.dp).clickable { tab = item }
+                            .background(if (active) PanelRaised else Panel).padding(vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(icon, contentDescription = item.title, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text(item.title.uppercase(), color = if (active) Color.White else Color(0xFFD7EAF7), fontSize = 8.sp, letterSpacing = .2.sp)
+                    }
                 }
             }
         }
@@ -283,13 +295,13 @@ private fun ChatsPage(
     onChatClick: (String) -> Unit, onNewChat: () -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 14.dp, top = 16.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().background(Panel).padding(start = 18.dp, end = 12.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("ICQ", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = White, letterSpacing = (-1).sp)
-                Text("Твои разговоры", fontSize = 13.sp, color = Muted)
+                Text("Jimm", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Контакты  ·  ICQ online", fontSize = 10.sp, color = Color(0xFFD7EAF7))
             }
-            IconButton(onClick = onNewChat, modifier = Modifier.size(46.dp).background(Lime, CircleShape)) {
-                Icon(Icons.Default.Add, contentDescription = "Новый чат", tint = Ink)
+            IconButton(onClick = onNewChat, modifier = Modifier.size(38.dp).background(Lime, RoundedCornerShape(3.dp))) {
+                Icon(Icons.Default.Add, contentDescription = "Новый чат", tint = Panel)
             }
         }
         SearchField(search, onSearch, "Поиск по чатам")
@@ -318,10 +330,10 @@ private fun ChatsPage(
 private fun SearchField(value: String, onValue: (String) -> Unit, hint: String) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(48.dp)
-            .background(Panel, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp),
+            .background(Color.White, RoundedCornerShape(3.dp)).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Default.Search, contentDescription = null, tint = Muted, modifier = Modifier.size(20.dp))
+        Icon(Icons.Default.Search, contentDescription = null, tint = Panel, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         BasicTextField(
             value = value, onValueChange = onValue, singleLine = true,
@@ -368,10 +380,10 @@ private fun ChatRow(conversation: Conversation, onClick: () -> Unit) {
 @Composable
 private fun Avatar(name: String, color: Color, online: Boolean, size: Int) {
     Box(Modifier.size(size.dp), contentAlignment = Alignment.BottomEnd) {
-        Box(Modifier.size(size.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
-            Text(name.split(" ").take(2).mapNotNull { it.firstOrNull() }.joinToString("").uppercase(), color = White, fontSize = (size / 3.1f).sp, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(size.dp).background(color, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+            Text(name.split(" ").take(2).mapNotNull { it.firstOrNull() }.joinToString("").uppercase(), color = Color.White, fontSize = (size / 3.1f).sp, fontWeight = FontWeight.Bold)
         }
-        if (online) Box(Modifier.size(13.dp).background(Lime, CircleShape).padding(3.dp).background(Ink, CircleShape).padding(2.dp).background(Lime, CircleShape))
+        if (online) Box(Modifier.size(12.dp).background(Color(0xFF2FA44F), RoundedCornerShape(1.dp)).padding(3.dp).background(Color.White, RoundedCornerShape(1.dp)).padding(2.dp).background(Color(0xFF2FA44F), RoundedCornerShape(1.dp)))
     }
 }
 
@@ -384,13 +396,13 @@ private fun ConversationScreen(conversation: Conversation, onBack: () -> Unit, o
         if (conversation.messages.isNotEmpty()) listState.animateScrollToItem(conversation.messages.lastIndex)
     }
     Column(Modifier.fillMaxSize().background(Ink).statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(66.dp).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(62.dp).background(Panel).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = White) }
             Avatar(conversation.name, conversation.color, conversation.online, 40)
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text(conversation.name, color = White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text(if (conversation.online) "в сети" else "был(а) недавно", color = if (conversation.online) Lime else Muted, fontSize = 11.sp)
+                Text(conversation.name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(if (conversation.online) "online" else "был(а) недавно", color = if (conversation.online) Color(0xFFD3ECFA) else Color(0xFFB8CAD8), fontSize = 10.sp)
             }
             IconButton(onClick = { showCallNotice = true }) { Icon(Icons.Default.Call, "Позвонить", tint = Lime) }
             IconButton(onClick = { showCallNotice = true }) { Icon(Icons.Default.Videocam, "Видеозвонок", tint = White) }
@@ -417,8 +429,8 @@ private fun ConversationScreen(conversation: Conversation, onBack: () -> Unit, o
             }
         }
         Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp)
-                .background(Panel, RoundedCornerShape(24.dp)).padding(horizontal = 8.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp)
+                .background(Color.White, RoundedCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = {}) { Text("＋", color = Muted, fontSize = 23.sp) }
@@ -431,17 +443,17 @@ private fun ConversationScreen(conversation: Conversation, onBack: () -> Unit, o
             )
             IconButton(
                 onClick = { if (draft.isNotBlank()) { onSend(draft.trim()); draft = "" } },
-                modifier = Modifier.size(40.dp).background(Lime, CircleShape)
-            ) { Icon(Icons.Default.Send, "Отправить", tint = Ink, modifier = Modifier.size(19.dp)) }
+                modifier = Modifier.size(36.dp).background(Panel, RoundedCornerShape(3.dp))
+            ) { Icon(Icons.Default.Send, "Отправить", tint = Color.White, modifier = Modifier.size(17.dp)) }
         }
     }
     if (showCallNotice) {
         AlertDialog(
             onDismissRequest = { showCallNotice = false },
-            containerColor = Panel,
+            containerColor = Color.White,
             title = { Text("Звонки недоступны", color = White, fontWeight = FontWeight.Bold) },
             text = { Text("В этой демо-версии нет сервера для аудио- и видеозвонков.", color = Muted) },
-            confirmButton = { TextButton(onClick = { showCallNotice = false }) { Text("Понятно", color = Lime) } }
+            confirmButton = { TextButton(onClick = { showCallNotice = false }) { Text("Понятно", color = Panel) } }
         )
     }
 }
@@ -450,9 +462,8 @@ private fun ConversationScreen(conversation: Conversation, onBack: () -> Unit, o
 private fun MessageBubble(message: ChatMessage) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.mine) Arrangement.End else Arrangement.Start) {
         Column(
-            Modifier.fillMaxWidth(.82f).background(if (message.mine) Color(0xFF34421E) else Bubble, RoundedCornerShape(
-                topStart = 18.dp, topEnd = 18.dp, bottomStart = if (message.mine) 18.dp else 5.dp, bottomEnd = if (message.mine) 5.dp else 18.dp
-            )).padding(horizontal = 14.dp, vertical = 10.dp)
+            Modifier.fillMaxWidth(.82f).background(if (message.mine) Color(0xFFDCECF7) else Bubble, RoundedCornerShape(3.dp))
+                .padding(horizontal = 11.dp, vertical = 8.dp)
         ) {
             Text(message.text, color = White, fontSize = 14.sp, lineHeight = 20.sp)
             Row(Modifier.align(Alignment.End).padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -496,16 +507,16 @@ private fun ContactRow(contact: Conversation, onClick: (String) -> Unit) {
 private fun CallsPage(chats: List<Conversation>, onCall: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         PageHeader("Звонки", "История вызовов")
-        Row(Modifier.padding(horizontal = 22.dp, vertical = 14.dp).fillMaxWidth().background(Panel, RoundedCornerShape(18.dp)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(46.dp).background(Color(0xFF303B1D), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Headphones, null, tint = Lime)
+        Row(Modifier.padding(horizontal = 22.dp, vertical = 14.dp).fillMaxWidth().background(Color.White, RoundedCornerShape(3.dp)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(42.dp).background(Panel, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Headphones, null, tint = Color.White, modifier = Modifier.size(19.dp))
             }
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
                 Text("Звони друзьям", color = White, fontWeight = FontWeight.SemiBold)
                 Text("Голосовые и видеозвонки", color = Muted, fontSize = 12.sp)
             }
-            Icon(Icons.Default.Videocam, null, tint = Lime)
+            Icon(Icons.Default.Videocam, null, tint = Panel)
         }
         Text("НЕДАВНИЕ", color = Muted, fontSize = 10.sp, letterSpacing = 1.4.sp, modifier = Modifier.padding(start = 22.dp, top = 14.dp, bottom = 8.dp))
         LazyColumn {
@@ -517,7 +528,7 @@ private fun CallsPage(chats: List<Conversation>, onCall: (String) -> Unit) {
                         Text(person.name, color = White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text("Исходящий · вчера, 18:42", color = Muted, fontSize = 12.sp)
                     }
-                    Icon(Icons.Default.Call, "Позвонить", tint = Lime, modifier = Modifier.size(19.dp))
+                    Icon(Icons.Default.Call, "Позвонить", tint = Panel, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -530,15 +541,15 @@ private fun ProfilePage() {
     var online by remember { mutableStateOf(true) }
     Column(Modifier.fillMaxSize()) {
         PageHeader("Профиль", "Настройки аккаунта")
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).background(Panel, RoundedCornerShape(22.dp)).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(84.dp).background(Lime, CircleShape), contentAlignment = Alignment.Center) {
-                Text("Я", color = Ink, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).background(Color.White, RoundedCornerShape(3.dp)).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(72.dp).background(Panel, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+                Text("J", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(12.dp))
             Text("Мой профиль", color = White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Text("@my_icq_id", color = Muted, fontSize = 13.sp)
             Spacer(Modifier.height(14.dp))
-            Text("ИЗМЕНИТЬ ПРОФИЛЬ", color = Lime, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("ИЗМЕНИТЬ ПРОФИЛЬ", color = Panel, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .5.sp)
         }
         Spacer(Modifier.height(18.dp))
         ProfileSetting("Статус онлайн", "Другие видят, что ты в сети", online, { online = it }, Icons.Default.Person)
@@ -571,9 +582,9 @@ private fun ProfileSetting(title: String, subtitle: String, checked: Boolean, on
 
 @Composable
 private fun PageHeader(title: String, subtitle: String) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 18.dp)) {
-        Text(title, color = White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.5).sp)
-        Text(subtitle, color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
+    Column(Modifier.fillMaxWidth().background(Panel).padding(horizontal = 18.dp, vertical = 11.dp)) {
+        Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = Color(0xFFD7EAF7), fontSize = 10.sp, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
@@ -589,7 +600,7 @@ private fun EmptyState(title: String, subtitle: String) {
 private fun NewChatDialog(contacts: List<Conversation>, onDismiss: () -> Unit, onSelect: (String) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Panel,
+        containerColor = Color.White,
         title = { Text("Новый чат", color = White, fontWeight = FontWeight.Bold) },
         text = {
             Column {
@@ -606,7 +617,7 @@ private fun NewChatDialog(contacts: List<Conversation>, onDismiss: () -> Unit, o
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Закрыть", color = Lime) } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Закрыть", color = Panel) } }
     )
 }
 
