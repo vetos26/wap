@@ -6,11 +6,11 @@ import random
 import numpy as np
 from PIL import Image
 
-from models import draw_batman as _draw_batman, draw_duck as _draw_duck, INK, D, B as BAT
+from lego import draw_batman as _draw_batman, draw_duck as _draw_duck, INK, D, B as BAT
 
 # масштаб персонажей под кадр 1280x720 (фигуры рисуются «в натуральную величину»)
 DUCK_SCALE = 1.16
-BAT_SCALE = 0.82
+BAT_SCALE = 0.92
 
 
 def draw_duck(cv, x, y, **kw):
@@ -456,10 +456,10 @@ def shot_reply(cv, u, t):
     cam = Cam(lerp(1.34, 1.3, u), lerp(-40, -10, u), 30, shake=0.0)
     cam.apply(cv, t)
     base_bg(cv, t, rain_on=True, rain_a=110)
-    draw_batman(cv, 1010, FLOOR + 20, s=1.5, facing=-1, arms=(-1.35, -1.1),
+    draw_batman(cv, 1020, FLOOR + 30, s=1.0, facing=-1, arms=(-1.2, -0.9),
                 cape_phase=t * 2.0, cape_amp=0.3, eyes="glow", mouth="smile")
     hat_wobble = 0.06 * wob(t, 1.4)
-    draw_duck(cv, 400, FLOOR + 20, s=1.42, facing=1, lean=-0.03,
+    draw_duck(cv, 400, FLOOR + 20, s=1.02, facing=1, lean=-0.03,
               eyes="open", brow=0.05, beak="open" if talking(t) > 0.45 else "smirk",
               hat=1.0, cape_phase=t * 2.2, cape_amp=0.35, head=(0, 4 * wob(t, 0.9)),
               wings=((0.35, 0.55, 0.45), (0.2, 0.3, 0.3)),
