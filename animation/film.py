@@ -6,7 +6,21 @@ import random
 import numpy as np
 from PIL import Image
 
-from characters import draw_batman, draw_duck, INK, DUCK, BAT
+from models import draw_batman as _draw_batman, draw_duck as _draw_duck, INK, D, B as BAT
+
+# масштаб персонажей под кадр 1280x720 (фигуры рисуются «в натуральную величину»)
+DUCK_SCALE = 1.16
+BAT_SCALE = 0.82
+
+
+def draw_duck(cv, x, y, **kw):
+    kw["s"] = kw.get("s", 1.0) * DUCK_SCALE
+    return _draw_duck(cv, x, y, **kw)
+
+
+def draw_batman(cv, x, y, **kw):
+    kw["s"] = kw.get("s", 1.0) * BAT_SCALE
+    return _draw_batman(cv, x, y, **kw)
 from engine import (FPS, H, SS, W, Canvas, clamp, ease_in, ease_in_out, ease_out,
                     ease_out_back, ease_out_elastic, font, lerp, mix, pop, rot,
                     shade, star_pts)
@@ -334,10 +348,10 @@ def shot_hat(cv, u, t):
                      (0.3, 0.5, 0.4)),
               cape_phase=t * 3.4, cape_amp=0.55, feet=((-4, 0), (46, 4)))
     if 0 < hat_fly < 1:
-        cv.circle(hat_x, hat_y, 30, fill=DUCK["hat_dark"], outline=INK, width=4)
+        cv.circle(hat_x, hat_y, 30, fill=D["band"], outline=INK, width=4)
         cv.poly([(hat_x - 22, hat_y + 6), (hat_x + 22, hat_y + 6),
                  (hat_x + 16, hat_y - 44), (hat_x - 16, hat_y - 44)],
-                fill=DUCK["hat"], outline=INK, width=3)
+                fill=D["hat"], outline=INK, width=3)
     if u > 0.2:
         comic_text(cv, (760, 180), "ДЗЫНЬ!", 54, fill=(255, 240, 130))
     if u > 0.32:
